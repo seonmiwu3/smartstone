@@ -122,7 +122,7 @@ The firmware is written in C++ using the Arduino framework. It handles sensor ac
 
 ### 5.1 Development environment
 
-- Arduino IDE 2.x
+- Arduino IDE 2.3.7
 - ESP32 Arduino core 3.3.7
 - Board: ESP32S3 Dev Module
 - Serial Monitor: 115200 baud
