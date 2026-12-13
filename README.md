@@ -1,17 +1,33 @@
-SmartStone – IoT for Healthy Aging
-Savonia University of Applied Sciences | Information Technology – IoT | 2026
-<p align="center">
-  <img src="SmartStone.jpeg" alt="SmartStone prototype" width="650">
-</p>1. About the project
-SmartStone is a handheld IoT prototype designed to support simple hand exercises for older adults, especially people with limited mobility. The device combines squeezing and movement exercises with LED, vibration and audio feedback. It also collects sensor data and sends it to a web dashboard for monitoring and reviewing exercise sessions.
+SmartStone
+An IoT-based hand exercise and wellness monitoring device for healthy aging
+
+Savonia University of Applied Sciences · Bachelor of Engineering, Information Technology (IoT) · 2026
+
+SmartStone combines embedded electronics, guided hand exercises and a web-based monitoring dashboard in a handheld device designed for older adults with limited mobility.
+Table of contents
+- 1. Project overview
+- 2. Main features
+- 3. Hardware architecture
+- 4. Electrical connections
+- 5. Embedded software
+- 6. Web dashboard
+- 7. Mechanical design
+- 8. Project team
+1. Project overview
+The aim of SmartStone is to support simple hand exercises that can be performed while sitting or lying down. The device detects squeezing and hand movements and provides visual, audio and vibration feedback. Sensor readings are transmitted through Wi-Fi to a web dashboard, where exercise activity and recorded sessions can be reviewed.
 2. Main features
-- Squeeze detection and pressure-level feedback.
-- Guided hand movements: up, down, left and right.
-- LED, vibration and audio feedback.
-- Heart rate, SpO₂, local temperature and touch measurements.
-- Rechargeable battery with battery-level monitoring.
-- Live sensor data and session history through a web dashboard.
-3. Hardware components
+Feature	Description
+Squeeze exercises	Detects different levels of pressure using a force-sensitive resistor.
+Movement exercises	Detects hand movements in four directions: up, down, left and right.
+Interactive feedback	Uses RGB LEDs, vibration and spoken movement instructions.
+Wellness monitoring	Estimates heart rate and SpO₂ and measures local temperature.
+Touch detection	Detects contact with the device.
+Wireless monitoring	Sends sensor readings and session information to the dashboard.
+Portable operation	Uses a rechargeable battery with charge-level monitoring.
+
+
+3. Hardware architecture
+The ESP32-S3 is the main controller. It processes sensor inputs, controls the feedback components and manages wireless communication.
 Component	Function
 ESP32-S3-DevKitC-1	Main controller and Wi-Fi communication
 FSR402	Squeeze detection
@@ -30,21 +46,7 @@ ON/OFF switch	Power control
 
 
 4. Electrical connections
-Sensor wiring
-<p align="center">
-  <img src="sensor_wiring.png" alt="Sensor wiring diagram" width="800">
-</p>The sensors are connected to the ESP32-S3 using analog, digital and shared I²C connections.
-Output wiring
-<p align="center">
-  <img src="outputs_wiring.png" alt="Output wiring diagram" width="800">
-</p>The ESP32 controls the NeoPixel ring, vibration motor and audio amplifier to provide feedback during exercises.
-Power system
-<p align="center">
-  <img src="power_system.png" alt="Power system diagram" width="800">
-</p>The power system includes a rechargeable LiPo battery, USB-C charger, battery monitor, MiniBoost converter and ON/OFF switch.
-
-Note: The wiring diagrams show earlier development configurations. The final prototype uses the Heart Rate Click (MAX30100) instead of the SEN0518, a bare FSR402 with a voltage divider, and a switched 5 V supply for the NeoPixel ring. The diagrams should not be treated as final assembly schematics.
-ESP32 pin configuration
+4.1 GPIO configuration
 GPIO	Connection
 GPIO5	FSR402 analog input
 GPIO8	I²C SDA
@@ -57,23 +59,74 @@ GPIO17	MAX98357A BCLK
 GPIO18	MAX98357A LRC
 
 
-5. Embedded software
-The firmware is written in C++ using Arduino IDE. It reads sensor values, processes exercise inputs, controls the feedback components and sends data to the dashboard using Wi-Fi and HTTP.
+4.2 Sensor wiring
+The TMP117, MPU6050, MAX30100 and MAX17048 share the I²C bus on GPIO8 (SDA) and GPIO9 (SCL).
+I²C device	Address
+MAX17048	0x36
+TMP117	0x48
+MAX30100	0x57
+MPU6050	0x68
 
-Firmware: [SmartStone_V3.ino](SmartStone_V3.ino)
-Audio files
-The following WAV files provide movement instructions:
-- [move_up.wav](move_up.wav)
-- [move_down.wav](move_down.wav)
-- [move_left.wav](move_left.wav)
-- [move_right.wav](move_right.wav)
-The files are stored in the ESP32 LittleFS filesystem for playback through the MAX98357A amplifier and speaker.
+
+
+Figure 1. Sensor wiring during prototype development.
+4.3 Feedback and output wiring
+The NeoPixel ring provides visual feedback, the MOSFET driver controls the vibration motor, and the MAX98357A amplifier drives the speaker through the I²S interface.
+
+Figure 2. Feedback component connections.
+4.4 Power system
+The power system consists of a 3.7 V, 550 mAh LiPo battery, USB-C charger, MAX17048 battery monitor, MiniBoost converter and ON/OFF switch.
+
+Figure 3. Power system during prototype development.
+Wiring note: The diagrams document earlier development configurations. The updated design uses the Heart Rate Click (MAX30100), a bare FSR402 with a voltage divider and a switched 5 V NeoPixel supply. The diagrams are not final assembly schematics. A 5 V NeoPixel supply should use appropriate logic-level conversion. All circuit grounds must be common.
+
+5. Embedded software
+The firmware is written in C++ using the Arduino framework. It handles sensor acquisition, exercise logic, feedback, battery monitoring and HTTP communication with the dashboard.
+
+Source code: [SmartStone_V3.ino](./SmartStone_V3.ino)
+5.1 Development environment
+- Arduino IDE 2.x
+- ESP32 Arduino core 3.3.7
+- Board: ESP32S3 Dev Module
+- Serial Monitor: 115200 baud
+- USB CDC On Boot: Enabled for native USB communication
+5.2 Required libraries
+- Adafruit MPU6050, Adafruit TMP117 and Adafruit Unified Sensor
+- Adafruit MAX1704X and Adafruit NeoPixel
+- MAX30100lib by OXullo Intersecans
+- ArduinoJson 7
+- ESP32 core libraries: Wire, LittleFS, ESP_I2S, WiFi and HTTPClient
+5.3 Audio files
+The spoken movement instructions are stored in the ESP32 LittleFS filesystem.
+Instruction	Audio file
+Move up	[move_up.wav](./move_up.wav)
+Move down	[move_down.wav](./move_down.wav)
+Move left	[move_left.wav](./move_left.wav)
+Move right	[move_right.wav](./move_right.wav)
+
+
+5.4 Firmware setup
+1. Download the firmware and open it in Arduino IDE.
+2. Install the required libraries and select the ESP32 board and port.
+3. Configure the local Wi-Fi credentials and dashboard server URL in the sketch. Do not commit private credentials.
+4. Place the four WAV files in the sketch's data folder and upload them using a compatible LittleFS uploader.
+5. Upload the firmware and open the Serial Monitor to check system initialization.
 6. Web dashboard
-<p align="center">
-  <img src="Dashboard.jpeg" alt="SmartStone web dashboard" width="900">
-</p>The dashboard displays device connection status, live sensor readings, exercise activity, wellness measurements and recorded session history. It provides a way to monitor SmartStone activity and review collected data.
+The dashboard provides an interface for viewing live sensor readings and reviewing stored exercise sessions. Communication between SmartStone and the server uses Wi-Fi and HTTP.
+
+Figure 4. SmartStone web dashboard.
+
+The interface includes device connection status, live sensor data, LED status, wellness measurements, historical charts and session history.
 7. Mechanical design
-SmartStone uses an ergonomic, egg-shaped enclosure designed for comfortable one-handed use. The internal design is divided into four layers for sensors, the ESP32, feedback components and the power system. Dedicated component holders, screw connections and wiring passages are included in the enclosure design to improve stability and assembly.
+The enclosure is designed with a rounded, egg-like shape for comfortable right-handed use. Its internal structure is divided into four layers.
+Layer	Components and purpose
+1 – Interaction	Heart Rate Click, NeoPixel ring, touch sensor, speaker and side-mounted FSR.
+2 – Control	ESP32-S3 and MPU6050.
+3 – Feedback	Audio amplifier, MOSFET driver, vibration motor and capacitor.
+4 – Power	Battery, charger, battery monitor, MiniBoost and thermally isolated temperature sensor.
+
+
+The design includes dedicated component holders, screw-connected layers, wiring passages and clearance for jumper connectors. A soft silicone cover is intended to improve grip and comfort.
 8. Project team
 Team member	Contributions
 Anass	Component testing, embedded circuits, wiring, coding, 3D printing support, assembly and soldering.
@@ -83,4 +136,6 @@ Nelson	SmartStone firmware development and force sensor testing.
 Ahmed	Dashboard development and testing of the battery, battery monitor and charger.
 
 
-SmartStone is an educational wellness and exercise prototype developed at Savonia University of Applied Sciences. It is not a medical device, and its measurements are not intended for clinical use.
+Academic project · Savonia University of Applied Sciences · 2026
+
+SmartStone is an educational wellness and exercise prototype, not a medical device. Its measurements are not intended for clinical use.
