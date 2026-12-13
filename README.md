@@ -182,6 +182,5 @@ The enclosure design uses dedicated component holders to prevent movement during
 
 ---
 
-**Academic project · Savonia University of Applied Sciences · 2026**
 
 SmartStone is an educational wellness and exercise prototype, not a medical device. Its measurements are not intended for clinical use.
